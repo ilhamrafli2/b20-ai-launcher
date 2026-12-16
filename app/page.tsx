@@ -25,14 +25,14 @@ export default function Home() {
   const [prompt,setPrompt]=useState('AI agent meme tokens');
   const [count,setCount]=useState(1000);
   const [tokens,setTokens]=useState<Token[]>([]);
-  const [status,setStatus]=useState('Mainnet mode · Sepolia disabled');
+  const [status,setStatus]=useState('Base Mainnet · Bitget Wallet ready to connect');
   const [paymaster,setPaymaster]=useState<boolean|null>(null);
   const [prepared,setPrepared]=useState<number>(0);
   const [busy,setBusy]=useState(false);
-  const {address,isConnected}=useAccount();
+  const {address,isConnected,chainId}=useAccount();
   const {connect,connectors,isPending}=useConnect();
   const {disconnect}=useDisconnect();
-  const connector=useMemo(()=>connectors.find(c=>c.ready!==false),[connectors]);
+  const bitgetConnector=useMemo(()=>connectors.find(c=>c.id==='bitgetWallet'),[connectors]);
 
   async function checkSponsor(){
     try { const r=await fetch('/api/paymaster',{method:'GET',cache:'no-store'}); const d=await r.json(); setPaymaster(Boolean(d.sponsoredGasAvailable)); }
@@ -45,6 +45,7 @@ export default function Home() {
   }
   async function prepare(){
     if(!address||!tokens.length||busy)return;
+    if(chainId!==8453){setStatus('Wallet belum berada di Base Mainnet. Pindahkan jaringan ke Base lalu coba lagi.');return;}
     setBusy(true);setStatus('Preparing Base Mainnet calls…');
     try {
       const r=await fetch('/api/b20/prepare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({admin:address,tokens})});
@@ -53,10 +54,19 @@ export default function Home() {
     } catch(e) { setStatus(e instanceof Error?e.message:'Preparation failed'); }
     finally { setBusy(false); }
   }
+  function connectBitget(){
+    if(!bitgetConnector || bitgetConnector.ready===false){
+      window.open('https://web3.bitget.com/en/wallet-download','_blank','noopener,noreferrer');
+      setStatus('Provider Bitget belum terdeteksi. Buka CLAWLAUNCH melalui DApp Browser di aplikasi Bitget Wallet, lalu muat ulang halaman.');
+      return;
+    }
+    connect({connector:bitgetConnector,chainId:8453});
+  }
   return <main className="wrap">
     <header><div><div className="eyebrow">BASE MAINNET · ERC-20 BATCH</div><h1>CLAWLAUNCH</h1><p>Prompt-based concepts · batch preparation · on-chain approval</p></div>
-      <div className="actions">{isConnected?<button className="ghost" onClick={()=>disconnect()}>{address?.slice(0,6)}…{address?.slice(-4)}</button>:<button disabled={isPending||!connector} onClick={()=>connector&&connect({connector})}>Connect Wallet</button>}</div>
+      <div className="actions">{isConnected?<button className="ghost" onClick={()=>disconnect()}>{address?.slice(0,6)}…{address?.slice(-4)}</button>:<button disabled={isPending} onClick={connectBitget}>{isPending?'Connecting…':'Connect Bitget Wallet'}</button>}</div>
     </header>
+    <p className="pulseIntro">Gunakan browser internal / DApp Browser Bitget Wallet agar provider Bitget dapat terdeteksi. Jaringan yang dipakai: Base Mainnet (Chain ID 8453).</p>
     <section className="card hero">
       <div className="status"><span className="dot"/> {status}</div>
       <label>Prompt token</label><textarea value={prompt} onChange={e=>setPrompt(e.target.value)} rows={3}/>
@@ -65,10 +75,10 @@ export default function Home() {
     </section>
     <section className="card">
       <div className="sectionHead"><h2>Deployment readiness</h2><span>Base · Chain ID 8453</span></div>
-      <div className="readiness"><p><b>Network:</b> Base Mainnet selected</p><p><b>Wallet:</b> {isConnected?'Connected':'Not connected'}</p><p><b>Sepolia:</b> Disabled</p><p><b>Paymaster:</b> {paymaster===null?'Not checked':paymaster?'Verified sponsorship':'Not verified — sponsored gas unavailable'}</p><p><b>Prepared calls:</b> {prepared.toLocaleString()}</p><p><b>Pinata/IPFS:</b> Not yet connected to this new flow</p></div>
+      <div className="readiness"><p><b>Network:</b> {chainId===8453?'Base Mainnet connected':isConnected?'Wrong network':'Base Mainnet selected'}</p><p><b>Wallet:</b> {isConnected?'Bitget / EVM wallet connected':'Not connected'}</p><p><b>Sepolia:</b> Disabled</p><p><b>Paymaster:</b> {paymaster===null?'Not checked':paymaster?'Verified sponsorship':'Not verified — sponsored gas unavailable'}</p><p><b>Prepared calls:</b> {prepared.toLocaleString()}</p><p><b>Pinata/IPFS:</b> Not yet connected to this new flow</p></div>
       <p className="pulseIntro">Launch is intentionally locked until real Base Mainnet sponsorship is verified. This prevents unexpected gas charges. No seed phrase or private key is requested.</p>
     </section>
     {tokens.length>0&&<section className="card"><div className="sectionHead"><h2>Token batch</h2><span>{tokens.length.toLocaleString()} generated</span></div><div className="grid">{tokens.slice(0,60).map((t,i)=><article className="token" key={t.salt}><img src={t.image} alt={t.name}/><div><strong>{t.name}</strong><b>${t.symbol}</b><p>{t.description}</p></div><small>#{i+1}</small></article>)}</div>{tokens.length>60&&<p className="pulseIntro">Menampilkan 60 token pertama. Total batch: {tokens.length.toLocaleString()}.</p>}</section>}
-    <section className="note"><strong>Catatan:</strong> Ini penggantian alur Flaunch lama. Generator saat ini masih berbasis template lokal (belum tersambung Gemini/Cloudflare AI). Logo masih preview SVG lokal; Pinata/IPFS belum aktif. Belum ada transaksi Base Mainnet yang dikirim.</section>
+    <section className="note"><strong>Catatan:</strong> Wallet Bitget sekarang ditargetkan secara eksplisit melalui provider resmi EVM <code>window.bitkeep.ethereum</code>. Generator saat ini masih berbasis template lokal (belum tersambung Gemini/Cloudflare AI). Logo masih preview SVG lokal; Pinata/IPFS belum aktif. Belum ada transaksi Base Mainnet yang dikirim.</section>
   </main>;
 }
