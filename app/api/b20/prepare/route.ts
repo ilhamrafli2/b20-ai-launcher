@@ -17,7 +17,7 @@ export async function POST(request: Request) {
       if (!name || !/^[A-Z0-9]{1,10}$/.test(symbol)) throw new Error(`Token ${index+1}: invalid name or ticker.`);
       const salt = randomSalt(`${name}:${symbol}:${index}`);
       const params = encodeAssetParams(name, symbol, admin, 18);
-      const data = encodeFunctionData({ abi: B20_FACTORY_ABI, functionName: 'createB20', args: [1, salt, params, []] });
+      const data = encodeFunctionData({ abi: B20_FACTORY_ABI, functionName: 'createB20', args: [0, salt, params, []] });
       return { to: B20_FACTORY, data, value: '0x0' };
     });
     return NextResponse.json({ ok:true, chain:'base-mainnet', chainId:8453, factory:B20_FACTORY, count:calls.length, calls, submitted:false, sponsored:false, note:'Prepared only. Paymaster sponsorship must be verified before sending.' });
