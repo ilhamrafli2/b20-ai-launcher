@@ -10,9 +10,17 @@ export const B20_FACTORY_ABI = [{
 }] as const;
 
 export function encodeAssetParams(name: string, symbol: string, admin: Address, decimals = 18): Hex {
+  // Base's canonical encoder is abi.encode(B20AssetCreateParams({...})),
+  // i.e. one dynamic tuple argument, not five top-level arguments.
   return encodeAbiParameters(
-    [{ type: 'uint8' }, { type: 'string' }, { type: 'string' }, { type: 'address' }, { type: 'uint8' }],
-    [1, name, symbol, admin, decimals],
+    [{ type: 'tuple', components: [
+      { name: 'version', type: 'uint8' },
+      { name: 'name', type: 'string' },
+      { name: 'symbol', type: 'string' },
+      { name: 'initialAdmin', type: 'address' },
+      { name: 'decimals', type: 'uint8' },
+    ] }],
+    [{ version: 1, name, symbol, initialAdmin: admin, decimals }],
   );
 }
 
