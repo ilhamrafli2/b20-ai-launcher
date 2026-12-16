@@ -1,26 +1,20 @@
-# B20 AI Launcher
+# CLAWLAUNCH — Base Mainnet batch launcher
 
-Prompt-to-B20 launcher for Base.
+This repository's launcher UI is being migrated away from the old Flaunch integration.
 
-## Current MVP
-- Base wallet connection via injected wallet
-- Natural-language prompt with 1–100 token count parsing
-- Deterministic random names/tickers/about text
-- Unique local SVG token images (no image API cost)
-- Official Base B20 Asset factory precompile integration
-- Admin is the connected wallet
-- Sequential deployment with visible progress
+## Current state
+- Base Mainnet is the only selected network (chain ID 8453); Sepolia is not used.
+- Generates up to 1,000 unique token concepts and local SVG previews.
+- Prepares calls against the existing B20 factory integration in `lib/b20.ts`.
+- Does not submit transactions automatically.
+- Paymaster sponsorship is not configured by default. Do not claim gasless deployment until a real sponsor endpoint is funded, tested, and verified.
+- Pinata/IPFS metadata upload is not yet connected to this replacement flow.
 
-## Example
-`Buatkan 100 token di Base dengan nama random, ticker random, image random, about random`
+## Required before real deployment
+1. Verify the B20 factory contract and its semantics on Base Mainnet.
+2. Configure and validate a Base Mainnet Paymaster that explicitly sponsors these factory calls.
+3. Add Pinata image + metadata upload and persist returned CIDs.
+4. Confirm wallet support for a single batch approval and safe batch sizing.
+5. Review all token parameters and require explicit wallet confirmation.
 
-## Run
-```bash
-npm install
-npm run dev
-```
-
-## Important
-The MVP deliberately does not request seed phrases/private keys and does not silently sign transactions. Wallet security remains with the user's wallet. The next production layer can add Base account abstraction/paymaster/session authorization for one-time approval + sponsored gas, subject to the selected provider and limits.
-
-B20 factory: `0xB20f000000000000000000000000000000000000`.
+No seed phrase or private key is requested or stored. Never send a transaction until the user has reviewed the exact batch and the gas sponsor is verified.
