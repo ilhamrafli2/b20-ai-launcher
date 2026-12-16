@@ -54,7 +54,7 @@ export default function Home() {
     finally { setBusy(false); }
   }
   return <main className="wrap">
-    <header><div><div className="eyebrow">BASE MAINNET · ERC-20 BATCH</div><h1>CLAWLAUNCH</h1><p>AI token concepts · batch preparation · on-chain approval</p></div>
+    <header><div><div className="eyebrow">BASE MAINNET · ERC-20 BATCH</div><h1>CLAWLAUNCH</h1><p>Prompt-based concepts · batch preparation · on-chain approval</p></div>
       <div className="actions">{isConnected?<button className="ghost" onClick={()=>disconnect()}>{address?.slice(0,6)}…{address?.slice(-4)}</button>:<button disabled={isPending||!connector} onClick={()=>connector&&connect({connector})}>Connect Wallet</button>}</div>
     </header>
     <section className="card hero">
@@ -69,6 +69,6 @@ export default function Home() {
       <p className="pulseIntro">Launch is intentionally locked until a real Base Mainnet Paymaster is configured and verified. This prevents unexpected gas charges. No seed phrase or private key is requested.</p>
     </section>
     {tokens.length>0&&<section className="card"><div className="sectionHead"><h2>Token batch</h2><span>{tokens.length.toLocaleString()} generated</span></div><div className="grid">{tokens.slice(0,60).map((t,i)=><article className="token" key={t.salt}><img src={t.image} alt={t.name}/><div><strong>{t.name}</strong><b>${t.symbol}</b><p>{t.description}</p></div><small>#{i+1}</small></article>)}</div>{tokens.length>60&&<p className="pulseIntro">Menampilkan 60 token pertama. Total batch: {tokens.length.toLocaleString()}.</p>}</section>}
-    <section className="note"><strong>Catatan:</strong> Ini adalah penggantian alur Flaunch lama. Saat ini generator dan persiapan panggilan B20 sudah dipisahkan dari transaksi. Belum ada transaksi Mainnet yang dikirim.</section>
+    <section className="note"><strong>Catatan:</strong> Ini penggantian alur Flaunch lama. Generator saat ini masih berbasis template lokal (belum tersambung Gemini/Cloudflare AI). Logo masih preview SVG lokal; Pinata/IPFS belum aktif. Belum ada transaksi Base Mainnet yang dikirim.</section>
   </main>;
 }
